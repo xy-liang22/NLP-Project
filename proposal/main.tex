@@ -1,0 +1,59 @@
+\documentclass{article}
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+\usepackage[preprint]{neurips_2024}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+
+
+\title{Natural Language Processing Project Proposal}
+
+\author{%
+  Han Zhang \\
+  \texttt{2022010817} \\
+  \And
+  Xinyue Liang \\
+  \texttt{2022010379} \\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  We will build an Hierarchical Language Agent that can understand human's commands and control the aircraft in Microsoft Flight Simulator.
+\end{abstract}
+
+\section{Introduction}
+Nowadays, powered by Large Language Models (LLMs), AI agents have made significant advances, which enable them to achieve great performances in various tasks. This leads to a higher-level demand for AI agents to assist humans in professional and difficult tasks following human mind, and even do these tasks automatically instead of humans as well as teach amateurish humans to finish the tasks. Flying an aircraft is a complex task with professional operations and faced with diverse situation. Microsoft Flight Simulator (MSFS) is a platform to simulate flight, in which users can control different models of aircraft to taxi, take off, and land etc. Thus, we choose MSFS as our testbed and design a Hierarchical Language Agent (HLA) to help humans perform a flight. Based with flight relevant knowledge, the HLA needs to understand humans' intention from the commands, transfer it into specific tasks and do the corresponding operations. The operations it performs will be evaluated by the similarity to the goal operations, and some metrics about flight performance.
+
+\section{Related Works}
+There are some prior works building AI agents with Language Models.Guo et al.~\cite{guo2024large} discusses the progress and challenges in using LLMs to empower multi-agent systems, highlighting the potential for LLMs to enhance coordination and collaboration among agents. Additionally, Liu et al.~\cite{liu2023llm} presents a hierarchical language agent that can coordinate with human pilots in real-time, demonstrating the potential for AI agents to understand and respond to human commands in an indirect context. These works demonstrate the potential of LLMs in enabling AI agents the capability to understand and execute tasks in a manner that is more aligned with human-like reasoning and interaction.
+
+The application of AI agents in professional domains has been a significant area of research. For example, Gao et al.~\cite{gao2023s} presents a system where LLMs are used to simulate social networks, enabling agents to perform tasks that require social intelligence and communication skills. Similarly, Huang et al.~\cite{huang2022language} discusses how LLMs can be utilized to plan actions for embodied agents in real-world scenarios, such as navigating physical spaces or performing tasks that require spatial reasoning. These studies indicate that AI agents, empowered by LLMs, are not only capable of performing tasks in simple scenarios but can also operate effectively in complex, real-world environments that demand a high level of professional expertise.
+
+There are no related work that uses Language Agent to help human control flights. While autopilot systems are equipped on most aircrafts to maintain steady flight and follow predetermined routes, they lack the flexibility to understand and respond to human commands in a nuanced way. The integration of LLMs into AI agents for flight control aims to bridge this gap, allowing for a more interactive and adaptable flight control system that can understand and execute commands as intended by the human operator.
+
+
+\section{Methods}
+Our project will adopt a hierarchical framework to develop a Hierarchical Language Agent (HLA) for assisting in flights within Microsoft Flight Simulator (MSFS). Here's a concise methodology for our project:
+\begin{itemize}
+  \item \textbf{Proficient LLM (Slow Mind)}: We will utilize a proficient Large Language Model to handle intention reasoning and language interaction. This model will be fine-tuned on aviation-specific commands and procedures to understand and interpret humans' intention from natural language inputs.
+  \item \textbf{Lightweight LLM (Fast Mind)}: To ensure real-time responsiveness, a lightweight LLM will be employed to generate macro actions from the commands interpreted by the Slow Mind. This Fast Mind will work in tandem with the Slow Mind to provide quick action planning.
+  \item \textbf{Reactive Policy (Executor)}: A reactive policy will serve as the Executor, transforming the macro actions into atomic actions that can be executed within MSFS using the Python SimConnect package. This module ensures that the actions are feasible and can be performed with high-frequency interaction.
+  \item \textbf{Evaluation}: We will evaluate the HLA's performance through a series of tests. We will directly test the policy output with some metrics, focusing on reasoning with simple and complex commands, mastery of based knowledge, and performance of dealing with emergent scenarios. When testing within MSFS, we will focusing on action latency and actual experience.
+\end{itemize}
+
+
+\bibliographystyle{unsrt}
+\bibliography{ref}
+
+\end{document}

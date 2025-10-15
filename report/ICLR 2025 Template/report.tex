@@ -1,0 +1,285 @@
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2025_conference,times}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{graphicx}
+
+
+\title{Formatting Instructions for ICLR 2025 \\ Conference Submissions}
+
+% Authors must not appear in the submitted version. They should be hidden
+% as long as the \iclrfinalcopy macro remains commented out below.
+% Non-anonymous submissions will be rejected without review.
+
+\author{Han Zhang \& Xinyue Liang \\
+IIIS\\
+Tsinghua University\\
+\texttt{\{hzhang22, xy-liang22\}@mails.tsinghua.edu.cn} \\
+}
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to \LaTeX{} to determine where to break
+% the lines. Using \AND forces a linebreak at that point. So, if \LaTeX{}
+% puts 3 of 4 authors names on the first line, and the last on the second
+% line, try using \AND instead of \And before the third author name.
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
+\begin{document}
+
+
+\maketitle
+
+\begin{abstract}
+   We design datasets of different reasoning levels, and using chain of thought (CoT) techniques to evaluate the impact on MiniCPM model reasoning about relationships. Using accuracy and similarity metrics, we compare the effectiveness of zero-shot and few-shot CoT prompting, as well as LoRA-based parameter-efficient finetuning. Our findings reveal that while CoT prompting improves reasoning performance, especially in few-shot settings, CoT finetuning significantly enhances the model's generalization ability across reasoning levels, which enables the model to demonstrate strong reasoning capabilities even on higher-level tasks unseen during training.
+\end{abstract}
+
+\section{Introduction}
+
+\section{Related Work}
+
+\section{Method}
+\subsection{Dataset}
+
+\subsection{Model}
+
+\section{Experiments and Results}
+To find out the impact of chain of thought (CoT) techniques on MiniCPM's reasoning about relationships, we carefully design our dataset and did a lot of experiments.
+
+\subsection{Dataset}
+We build the dataset with different reasoning levels. The reasoning levels are divided into four levels: 1-hop reasoning, 2-hop reasoning, 3-hop reasoning, and 4-hop reasoning. The 1-hop reasoning requires the model to reason about the relationships between two direct connections between two persons, for example, given that A is B's father and B is C's father, the task to deducing that A is C's grandfather is 1-hop reasoning. The higher reasoning levels are similar, and definitely harder, not only for models, but also for most of humans. The dataset NCoT[\(a, b\)] denotes the dataset that contains questions with reasoning level in the interval \([a,b]\) with single answer without CoT; CoT[\(a, b\)] denotes the dataset that contains questions also with level between \(a\) and \(b\) with target CoT output, where \(1\leq a\leq b \leq 4\). Some examples of the dataset are shown in Figure~\ref{fig:dataset}.
+
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/dataset.png}
+\caption{Examples of the dataset.}
+\label{fig:dataset}
+\end{figure}
+
+\subsection{Metrics}
+We use two metrics, accuracy and similarity, to measure the models' performance. To decide whether the model gives correct answers, we use accuracy, which is the percentage of questions that the model gives correct answers. Since it is not easy to get final answer from the meaning of the model's output, and the correst answer can be more than one, we compute the correctness of the model on a specific question by checking whether there is a correct answer appearing as the substring in last 10 characters of the output. The similarity is calculated by computing the largest ratio of characters in the correct answers that appear in the last 10 characters of the output.
+\[\text{accuracy} = \frac{\#\text{correctly answered questions}}{\#\text{questions}}\]
+\[\text{similarity} = \frac{1}{\#\text{questions}}\sum_{\text{question}}\max_{\text{answer}}\frac{|\text{pred[-10:]}\cap \text{answer}|}{|\text{answer}|}\]
+
+The accuracy can precisely show how the model completely learn and remember those relationships, while the similarity is used to measure the model's performance when the model's output is not exactly the same as the correct answer. Since each character in Chinese means a kind of relationship, the similarity can show how the model can reason about the relationships when it doesn't remember the answer.
+
+\subsection{Cot Experiments}
+Chain of thought techniques include Cot prompting and Cot finetuning. Cot prompting is a technique that prompts the model to output the reasoning process, which requires it to think about the relationships between the entities in the text. Cot finetuning is a technique that finetunes the model on the dataset with the chain of thought techniques. Both techniques are included in our experiments.
+
+\subsubsection{Cot Prompting}
+There are mainly two parts in our Cot Prompting Experiments, zero-shot prompting and few-shot prompting.
+
+In the zero-shot prompting experiment, we design two kinds of prompts, in which one asks the model to output the reasoning process, and the other requires the model to output the answer. We compare the results (shown in Table~\ref{table:zero-shot}) of the two kinds of prompts. To our surprise, the results show that the performance with reasoning prompt is not obviously better than the case with non-reasoning prompt or without any prompt. For MiniCPM3-4B, the performance is even worse with reasoning prompt. This may be because the relationship reasoning is not the basic knowledge that the model already have, and reasoning prompt may confuse the model. Though accuracy is low, the similarity is not that low, which means the model still have some ability to reason about the relationships.
+
+\begin{table}[h]
+   \centering
+   \caption{Accuracy/Similarity of Zero-shot Prompting Experiments}
+   \label{table:zero-shot}
+   \begin{tabular}{|c|c|c|c|}
+      \hline
+      \textbf{Experiment} & \textbf{Reasoning} & \textbf{Non-reasoning} & \textbf{original} \\
+      \hline
+      Test[\(1,1\)] (MiniCPM-2B-sft-bf16) & .10 / .27 & .08 / .24 & .12 / .27 \\
+      \hline
+      Test[\(2,2\)] (MiniCPM-2B-sft-bf16) & .0 / .13 & .0 / .07 & .0 / .13 \\
+      \hline
+      Test[\(3,3\)] (MiniCPM-2B-sft-bf16) & .0 / .11 & .0 / .10 & .01 / .15 \\
+      \hline
+      Test[\(4,4\)] (MiniCPM-2B-sft-bf16) & .0 / .07 & .0 / .07 & .0 / .09 \\
+      \hline
+      Test[\(1,1\)] (MiniCPM3-4B) & .12 / .27 & .11 / .28 & .24 / .36 \\
+      \hline
+      Test[\(2,2\)] (MiniCPM3-4B) & .01 / .16 & .02 / .20 & .0 / .16 \\
+      \hline
+      Test[\(3,3\)] (MiniCPM3-4B) & .0 / .10 & .0 / .18 & .0 / .17 \\
+      \hline
+      Test[\(4,4\)] (MiniCPM3-4B) & .0 / .08 & .0 / .13 & .0 / .16 \\
+      \hline
+   \end{tabular}
+\end{table}
+
+In the few-shot prompting experiment, we randomly pick two questions and corresponding chain of thought answers from the dataset. The questions and answers were added as prompts before the final question through a Q\&A template to guide the model to output the reasoning process. The results (shown in Table~\ref{table:few-shot}) show that the model can give correct answers with the help of the prompts. The accuracy is improved a lot, and the similarity is also higher than the zero-shot prompting experiment. This means that the model has some ability of in-context learning which helps reason about the relationships with the help of the prompts.
+
+\begin{table}[h]
+   \centering
+   \caption{Accuracy/Similarity of Few-shot Prompting Experiments}
+   \label{table:few-shot}
+   \begin{tabular}{|c|c|c|}
+      \hline
+      \textbf{Experiment} & \textbf{No Prompt} & \textbf{2-Prompts} \\
+      \hline
+      Test[\(1,1\)] (MiniCPM-2B-sft-bf16) & .09 / .25 & .08 / .25 \\
+      \hline
+      Test[\(2,2\)] (MiniCPM-2B-sft-bf16) & .0 / .08 & .02 / \textbf{.21} \\
+      \hline
+      Test[\(3,3\)] (MiniCPM-2B-sft-bf16) & .0 / .08 & .01 / \textbf{.12} \\
+      \hline
+      Test[\(4,4\)] (MiniCPM-2B-sft-bf16) & .0 / .06 & .01 / \textbf{.14} \\
+      \hline
+      
+      Test[\(1,1\)] (MiniCPM3-4B) & .16 / .29 & .26 / \textbf{.41} \\
+      \hline
+      Test[\(2,2\)] (MiniCPM3-4B) & .01 / .15 & \textbf{.07} / \textbf{.31} \\
+      \hline
+      Test[\(3,3\)] (MiniCPM3-4B) & .0 / .14 & .02 / \textbf{.32} \\
+      \hline
+      Test[\(4,4\)] (MiniCPM3-4B) & .0 / .14 & .02 / \textbf{.34} \\
+      \hline
+   \end{tabular}
+\end{table}
+
+\subsubsection{Cot Finetuning}
+We applied LoRA\cite{hu2021lora}, a parameter-efficient fine-tuning technique, to fine-tune MiniCPM3-4B on the designed datasets. Fine-tuning was conducted independently on each dataset level, enabling a direct comparison of model performance across varying reasoning complexities. The LoRA Configuration of our finetuning process is shown in Table~\ref{table:lora-config}. From the results (shown in Figure~\ref{table:finetuning}), we can see that with finetuning, whether with CoT or not, the model can perform so well on the dataset contained in its finetuning level that the accuracy is almost 100\%, which menas the model nearly remember those relationship but does not overfit. When it comes to the level not in the finetuning set, the model training on CoT dataset performs better, especially on difficult dataset. For the level lower than the finetuning set, the accuracy is high, indicating that the model can learn low-level relationships based on previous knowledge and reasoning from question context. For the level higher than the finetuning set, the similarity is also high, which means the model can reason about the relationships even if it doesn't remember the answer, showing great generalization ability.
+ 
+\begin{table}[t]
+   \centering
+   \caption{LoRA configuration}
+   \label{table:lora-config}
+   \begin{center}
+   \begin{tabular}{ll}
+   \multicolumn{1}{c}{\bf HYPERPARAMETER}  &\multicolumn{1}{c}{\bf VALUE}
+   \\ \hline \\
+   Rank         &8 \\
+   Learning rate             &\(5 \times 10^{-5}\) \\
+   Batch size             &8 \\
+   Steps (for NCoT)             &1000 \\
+   Steps (for CoT)             &1500 \\
+   \end{tabular}
+   \end{center}
+\end{table}
+
+\begin{table}[t]
+   \caption{Accuracy/Similarity of CoT Finetuning Experiments on MiniCPM3-4B (row means finetuning level, column means test level)}
+   \label{table:finetuning}
+   \begin{tabular}{|c|c|c|c|c|c|c|c|c|c|}
+      \hline
+      \multicolumn{1}{|c|}{} & \multicolumn{9}{|c|}{\textbf{Finetune on CoT Dataset}} \\
+      \hline
+      \textbf{Test} & [1,1] & [1,2] & [1,3] & [1,4] & [2,2] & [2,3] & [2,4] & [3,3] & [3,4]\\
+      \hline
+      Test[\(1,1\)] & 1./1. & 1./1. & 1./1. & 1./1. & \textbf{.93/.98} & \textbf{.93/.99} & .98/1. & \textbf{.65/.81} & .72/.85  \\
+      \hline
+      Test[\(2,2\)] & .02/.53 & 1./1. & 1./1. & .99/.99 & 1./1. & 1./1. & 1./1. & \textbf{.64/.84} & .64/.83 \\
+      \hline
+      Test[\(3,3\)] & .0/.42 & .21/.79 & 1./1. & 1./1. & .31/.81 & 1./1. & 1./1. & 1./1. & 1./1. \\
+      \hline
+      Test[\(4,4\)] & .0/.34 & .04/.64 & \textbf{.45/.81} & 1./1. & .05/.64 & \textbf{.65/.87} & 1./1. & .\textbf{51/.84} & 1./1. \\
+      \hline
+      \multicolumn{1}{|c|}{Test} & \multicolumn{9}{|c|}{\textbf{Finetune on NCoT Dataset}} \\
+      \hline
+      Test[\(1,1\)] & 1./1. & 1./1. & 1./1. &  & \textbf{.57/.82} & \textbf{.75/.90} &  & \textbf{.28/.60} &  \\
+      \hline
+      Test[\(2,2\)] & .04/.50 & 1./1. & .99/1. &  & 1./1. & 1./1. &  & \textbf{.30/.63} & \\
+      \hline
+      Test[\(3,3\)] & .0/.38 & .12/.74 & 1./1. &  & 1./.71 & 1./1. &  & 1./1. & \\
+      \hline
+      Test[\(4,4\)] & .0/.30 & .00/.64 & \textbf{.17/.70} &  & .0/.61 & \textbf{.44/.80} &  & \textbf{.03/.72} & \\
+      \hline
+   \end{tabular}
+\end{table}
+
+\section{Conclusion}
+In this study, we investigated the impact of chain-of-thought (CoT) techniques on MiniCPM's ability to reason about relationships through carefully designed datasets and experiments. Our findings highlight several important conclusions.
+
+\subsection{Dataset Complexity and Model Performance}
+
+The performance of MiniCPM significantly varies with the reasoning complexity of the dataset. While the model performs well on lower-level reasoning tasks (e.g., 1-hop), its performance decreases as the reasoning complexity increases (e.g., 3-hop or 4-hop), particularly without CoT finetuning.
+CoT datasets encourage the model to generate intermediate reasoning steps, which enhances its ability to handle complex reasoning tasks.
+
+\subsection{Effectiveness of CoT Prompting}
+Zero-shot CoT prompting does not show significantly higher accuracy and similarity over non-reasoning prompts, particularly for MiniCPM3-4B. This suggests that reasoning about relationships is not inherently part of the model's pretrained knowledge, but the model possesses the ability to do some simple reasoning.
+
+Few-shot CoT prompting substantially improves both accuracy and similarity, indicating that MiniCPM3-4B possesses in-context learning capabilities. With sufficient guidance from prompts, the model can effectively reason about some relationships.
+
+\subsection{Benefits of CoT Finetuning}
+Finetuning MiniCPM3-4B on CoT datasets yields remarkable improvements in both accuracy and generalization. The model demonstrates almost perfect accuracy on reasoning levels present in the finetuning dataset.
+For reasoning levels not included in the finetuning dataset, the CoT-finetuned model exhibits superior generalization compared to the non-CoT-finetuned model, particularly for more complex tasks (e.g., 3-hop and 4-hop reasoning). This is evident in the higher similarity scores, which indicate the model's ability to approximate correct answers through reasoning.
+
+\subsection{Generalization Across Reasoning Levels}
+When tested on datasets of lower reasoning levels, the model finetuned on higher reasoning levels performs exceptionally well. This indicates that the higher-level CoT reasoning enhances the model's ability to infer simpler relationships.
+For datasets of higher reasoning levels than the finetuning dataset, the model trained on CoT data maintains high similarity, even if exact accuracy declines. This showcases its ability to generalize beyond its training scope by reasoning through relationships.
+
+\section{Future Directions}
+This study emphasizes the importance of CoT techniques in complex reasoning. Future research directions could explore:
+\begin{itemize}
+   \item Extending the CoT reasoning dataset to include more diverse and natural expression, more complex relationships and reasoning levels. It will be more robust and challenging for the model if the dataset includes more interference information.
+   \item Optimizing the CoT prompting method to improve the model's reasoning ability. The current CoT prompting method is not perfect, and it may confuse the model. It is useful to design more reasonable prompts to guide the model to reason about the relationships.
+   \item Modify the CoT finetuning loss to enhance the model's generalization ability. The current CoT finetuning loss is just the cross entropy loss, so it does not pay enough attention on the predicted intermediate and final answers. It is useful to design more reasonable finetuning methods to help the model to generalize better.
+\end{itemize}
+
+\bibliography{iclr2025_conference}
+\bibliographystyle{iclr2025_conference}
+
+\appendix
+\section{Appendix}
+Some interesting results are shown in the following images.
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/2prompt.png}
+\caption{The MiniCPM3-4B gets correct answer of difficult 2-hop question with 2 prompts.}
+\label{fig:2prompt}
+\end{figure}
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/2prompt_3.png}
+\caption{The MiniCPM3-4B gets correct answer of difficult 3-hop question with 2 prompts.}
+\label{fig:2prompt_3}
+\end{figure}
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/2prompt_fail.png}
+\caption{Most of the time it will fail even with 2 prompts, probably being misdirected here.}
+\label{fig:2prompt_fail}
+\end{figure}
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/0prompt.png}
+\caption{The MiniCPM3-4B gets correct answer based on its knowledge.}
+\label{fig:0prompt}
+\end{figure}
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/0prompt_fail.png}
+\caption{Most of the time it also fail to tell the relationship without prompt.}
+\label{fig:0prompt_fail}
+\end{figure}
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/ncot_finetune.png}
+\caption{The MiniCPM3-4B can get correct answer of 3-hop question after finetuning.}
+\label{fig:ncot_finetune}
+\end{figure}
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/ncot_finetune_fail.png}
+\caption{It is hard to get correct since the question has level higher than finetuning set.}
+\label{fig:ncot_finetune_fail}
+\end{figure}
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/cot.png}
+\caption{The MiniCPM3-4B successfully deduced the complex relationship.}
+\label{fig:cot_finetune}
+\end{figure}
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/cot_fail.png}
+\caption{It will make some small mistakes when deducing relationship harder than finetuning set, but most of the process is correct.}
+\label{fig:cot_fail}
+\end{figure}
+\begin{figure}[h]
+   \centering
+   \includegraphics[width=\textwidth]{images/cot_success.png}
+\caption{It can deduce the relationship name never seen before just from the lower-level relationship.}
+\label{fig:cot_success}
+\end{figure}
+
+\end{document}

@@ -1,0 +1,23 @@
+\begin{thebibliography}{1}
+
+\bibitem{guo2024large}
+Taicheng Guo, Xiuying Chen, Yaqi Wang, Ruidi Chang, Shichao Pei, Nitesh~V Chawla, Olaf Wiest, and Xiangliang Zhang.
+\newblock Large language model based multi-agents: A survey of progress and challenges.
+\newblock {\em arXiv preprint arXiv:2402.01680}, 2024.
+
+\bibitem{liu2023llm}
+Jijia Liu, Chao Yu, Jiaxuan Gao, Yuqing Xie, Qingmin Liao, Yi~Wu, and Yu~Wang.
+\newblock Llm-powered hierarchical language agent for real-time human-ai coordination.
+\newblock {\em arXiv preprint arXiv:2312.15224}, 2023.
+
+\bibitem{gao2023s}
+Chen Gao, Xiaochong Lan, Zhihong Lu, Jinzhu Mao, Jinghua Piao, Huandong Wang, Depeng Jin, and Yong Li.
+\newblock S3: Social-network simulation system with large language model-empowered agents.
+\newblock {\em arXiv preprint arXiv:2307.14984}, 2023.
+
+\bibitem{huang2022language}
+Wenlong Huang, Pieter Abbeel, Deepak Pathak, and Igor Mordatch.
+\newblock Language models as zero-shot planners: Extracting actionable knowledge for embodied agents.
+\newblock In {\em International conference on machine learning}, pages 9118--9147. PMLR, 2022.
+
+\end{thebibliography}
